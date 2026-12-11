@@ -1,22 +1,11 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Courses</title>
-</head>
-<body>
-    <nav>
-        <a href="/students">Students</a> |
-        <a href="/courses">Courses</a>
-    </nav>
-    <hr>
+@extends('layouts.app')
 
+@section('title', 'Courses')
+
+@section('content')
     <h1>Courses</h1>
 
-    @if(session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
-
-    <a href="/courses/create">Create Course</a>
+    <a href="{{ route('courses.create') }}">Create Course</a>
 
     <table border="1" cellpadding="10">
         <thead>
@@ -40,10 +29,11 @@
                     <td>{{ $course->difficulty }}</td>
                     <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
                     <td>
-                        <a href="/courses/{{ $course->id }}">View</a>
-                        <a href="/courses/{{ $course->id }}/edit">Edit</a>
+                        <a href="{{ route('courses.show', $course) }}">View</a>
+                        <a href="{{ route('courses.edit', $course) }}">Edit</a>
+
                         <form
-                            action="/courses/{{ $course->id }}"
+                            action="{{ route('courses.destroy', $course) }}"
                             method="POST"
                             style="display:inline"
                         >
@@ -60,5 +50,4 @@
             @endforelse
         </tbody>
     </table>
-</body>
-</html>
+@endsection
