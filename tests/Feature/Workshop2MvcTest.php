@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Course;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -14,6 +14,9 @@ class Workshop2MvcTest extends TestCase
 
     public function test_resource_routes_and_student_model_casts_and_accessor(): void
     {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
         $student = Student::create([
             'name' => 'Maya Gurung',
             'email' => 'maya@example.com',
@@ -37,7 +40,10 @@ class Workshop2MvcTest extends TestCase
 
     public function test_course_casts_and_named_routes(): void
     {
-        $course = Course::create([
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $course = $user->courses()->create([
             'name' => 'Laravel MVC',
             'description' => 'Separating concerns with MVC',
             'duration' => 8,

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Course;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,17 +14,18 @@ class Workshop1CrudTest extends TestCase
 
     public function test_student_crud_flow_and_validation(): void
     {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
         $this->get('/students')
             ->assertOk()
             ->assertSee('No students found.');
 
         $this->get('/students/create')->assertOk();
 
-        // Validation failure
         $this->post('/students', [])
             ->assertSessionHasErrors(['name', 'email', 'phone']);
 
-        // Create student
         $this->post('/students', [
             'name' => 'Aarav Sharma',
             'email' => 'aarav@example.com',
@@ -35,19 +37,16 @@ class Workshop1CrudTest extends TestCase
 
         $student = Student::firstOrFail();
 
-        // Duplicate email rejected
         $this->post('/students', [
             'name' => 'Duplicate Student',
             'email' => 'aarav@example.com',
             'phone' => '9800000002',
         ])->assertSessionHasErrors(['email']);
 
-        // List & detail
         $this->get('/students')->assertOk()->assertSee('Aarav Sharma');
         $this->get("/students/{$student->id}")->assertOk()->assertSee('aarav@example.com');
         $this->get('/students/9999')->assertNotFound();
 
-        // Edit & update keeping same email
         $this->get("/students/{$student->id}/edit")->assertOk()->assertSee('Aarav Sharma');
         $this->put("/students/{$student->id}", [
             'name' => 'Aarav Updated',
@@ -64,7 +63,6 @@ class Workshop1CrudTest extends TestCase
             'phone' => '9800000099',
         ]);
 
-        // Delete
         $this->delete("/students/{$student->id}")
             ->assertRedirect('/students')
             ->assertSessionHas('success');
@@ -74,18 +72,19 @@ class Workshop1CrudTest extends TestCase
 
     public function test_course_crud_flow_and_validation(): void
     {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
         $this->get('/courses')
             ->assertOk()
             ->assertSee('No courses found.');
 
         $this->get('/courses/create')->assertOk();
 
-        // Validation failure (including invalid difficulty)
         $this->post('/courses', [
             'difficulty' => 'Impossible',
         ])->assertSessionHasErrors(['name', 'duration', 'fee', 'difficulty']);
 
-        // Create course
         $this->post('/courses', [
             'name' => 'Advanced Full Stack',
             'description' => 'Laravel and modern web development',
@@ -98,12 +97,10 @@ class Workshop1CrudTest extends TestCase
 
         $course = Course::firstOrFail();
 
-        // List & detail
         $this->get('/courses')->assertOk()->assertSee('Advanced Full Stack');
         $this->get("/courses/{$course->id}")->assertOk()->assertSee('1,500.50');
         $this->get('/courses/9999')->assertNotFound();
 
-        // Edit & update
         $this->get("/courses/{$course->id}/edit")->assertOk();
         $this->put("/courses/{$course->id}", [
             'name' => 'Advanced Full Stack Updated',
@@ -122,7 +119,6 @@ class Workshop1CrudTest extends TestCase
             'is_active' => 0,
         ]);
 
-        // Delete
         $this->delete("/courses/{$course->id}")
             ->assertRedirect('/courses')
             ->assertSessionHas('success');
