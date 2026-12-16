@@ -189,9 +189,10 @@ class Workshop4AuthTest extends TestCase
         $this->actingAs($userB)->delete(route('courses.destroy', $courseA))->assertForbidden();
 
         // Shared students: User B has full access to Students created by User A
-        $this->actingAs($userB)->get(route('students.index'))
+        $this->actingAs($userB)->get(route('students.index'))->assertOk();
+        $this->actingAs($userB)->getJson(route('students.data', ['page' => 1]))
             ->assertOk()
-            ->assertSee('Shared Student');
+            ->assertJsonFragment(['name' => 'Shared Student']);
         $this->actingAs($userB)->get(route('students.show', $student))->assertOk();
         $this->actingAs($userB)->get(route('students.edit', $student))->assertOk();
 

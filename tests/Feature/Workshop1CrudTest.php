@@ -19,7 +19,7 @@ class Workshop1CrudTest extends TestCase
 
         $this->get('/students')
             ->assertOk()
-            ->assertSee('No students found.');
+            ->assertSee('id="student-table-body"', false);
 
         $this->get('/students/create')->assertOk();
 
@@ -43,7 +43,8 @@ class Workshop1CrudTest extends TestCase
             'phone' => '9800000002',
         ])->assertSessionHasErrors(['email']);
 
-        $this->get('/students')->assertOk()->assertSee('Aarav Sharma');
+        $this->get('/students')->assertOk()->assertSee('id="student-search"', false);
+        $this->getJson('/students/data?page=1')->assertOk()->assertJsonFragment(['name' => 'Aarav Sharma']);
         $this->get("/students/{$student->id}")->assertOk()->assertSee('aarav@example.com');
         $this->get('/students/9999')->assertNotFound();
 
