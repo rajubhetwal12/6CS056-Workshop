@@ -3,70 +3,70 @@
 @section('title', 'Edit Student')
 
 @section('content')
-    <h1>Edit Student</h1>
+    <div class="w-full max-w-2xl mx-auto bg-white border border-gray-200 rounded-lg shadow-sm p-6 sm:p-8">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-900">Edit Student</h1>
+            <p class="mt-1 text-sm text-gray-600">Update student details for {{ $student->name }}.</p>
+        </div>
 
-    @include('partials.errors')
+        @include('partials.errors')
 
-    <form action="{{ route('students.update', $student) }}" method="POST">
-        @csrf
-        @method('PUT')
+        <form action="{{ route('students.update', $student) }}" method="POST" class="space-y-5">
+            @csrf
+            @method('PUT')
 
-        <div>
-            <label for="name">Name</label>
-            <input
-                type="text"
-                id="name"
+            <x-form-input
                 name="name"
-                value="{{ old('name', $student->name) }}"
-            >
-        </div>
-        <br>
-
-        <div>
-            <label for="email">Email</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ old('email', $student->email) }}"
-            >
-        </div>
-        <br>
-
-        <div>
-            <label for="phone">Phone</label>
-            <input
+                label="Name"
                 type="text"
-                id="phone"
-                name="phone"
-                value="{{ old('phone', $student->phone) }}"
-            >
-        </div>
-        <br>
+                :value="$student->name"
+            />
 
-        <div>
-            <label for="address">Address</label>
-            <textarea
-                id="address"
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <x-form-input
+                    name="email"
+                    label="Email"
+                    type="email"
+                    :value="$student->email"
+                />
+
+                <x-form-input
+                    name="phone"
+                    label="Phone"
+                    type="text"
+                    :value="$student->phone"
+                />
+            </div>
+
+            <x-form-textarea
                 name="address"
-            >{{ old('address', $student->address) }}</textarea>
-        </div>
-        <br>
+                label="Address"
+                :rows="3"
+                :value="$student->address"
+            />
 
-        <div>
-            <label for="date_of_birth">Date of Birth</label>
-            <input
-                type="date"
-                id="date_of_birth"
+            <x-form-input
                 name="date_of_birth"
-                value="{{ old('date_of_birth', $student->date_of_birth?->format('Y-m-d')) }}"
-            >
-        </div>
-        <br>
+                label="Date of Birth"
+                type="date"
+                :value="$student->date_of_birth?->format('Y-m-d')"
+            />
 
-        <button type="submit">Update Student</button>
-    </form>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
+                <button
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer transition"
+                >
+                    Update Student
+                </button>
 
-    <br>
-    <a href="{{ route('students.index') }}">Back to Students</a>
+                <a
+                    href="{{ route('students.index') }}"
+                    class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition"
+                >
+                    Back to Students
+                </a>
+            </div>
+        </form>
+    </div>
 @endsection

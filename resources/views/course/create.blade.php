@@ -3,68 +3,83 @@
 @section('title', 'Create Course')
 
 @section('content')
-    <h1>Create Course</h1>
-
-    @include('partials.errors')
-
-    <form action="{{ route('courses.store') }}" method="POST">
-        @csrf
-
-        <div>
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" value="{{ old('name') }}">
+    <div class="w-full max-w-2xl mx-auto bg-white border border-gray-200 rounded-lg shadow-sm p-6 sm:p-8">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-900">Create Course</h1>
+            <p class="mt-1 text-sm text-gray-600">Add a new course to the training institute catalog.</p>
         </div>
-        <br>
 
-        <div>
-            <label for="description">Description</label>
-            <textarea id="description" name="description">{{ old('description') }}</textarea>
-        </div>
-        <br>
+        @include('partials.errors')
 
-        <div>
-            <label for="duration">Duration (weeks)</label>
-            <input type="number" id="duration" name="duration" value="{{ old('duration') }}">
-        </div>
-        <br>
+        <form action="{{ route('courses.store') }}" method="POST" class="space-y-5">
+            @csrf
 
-        <div>
-            <label for="fee">Fee</label>
-            <input type="number" step="0.01" id="fee" name="fee" value="{{ old('fee') }}">
-        </div>
-        <br>
+            <x-form-input
+                name="name"
+                label="Name"
+                type="text"
+                placeholder="e.g. Full Stack Laravel Development"
+            />
 
-        <div>
-            <label for="difficulty">Difficulty</label>
-            <select id="difficulty" name="difficulty">
-                @foreach(['Easy', 'Medium', 'Hard'] as $level)
-                    <option
-                        value="{{ $level }}"
-                        {{ old('difficulty', $course->difficulty ?? '') === $level ? 'selected' : '' }}
+            <x-form-textarea
+                name="description"
+                label="Description"
+            />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <x-form-input
+                    name="duration"
+                    label="Duration (weeks)"
+                    type="number"
+                    placeholder="e.g. 12"
+                />
+
+                <x-form-input
+                    name="fee"
+                    label="Fee"
+                    type="number"
+                    step="0.01"
+                    placeholder="e.g. 15000.00"
+                />
+            </div>
+
+            <x-form-select
+                name="difficulty"
+                label="Difficulty"
+                :options="['Easy', 'Medium', 'Hard']"
+                :selected="$course->difficulty ?? ''"
+            />
+
+            <div>
+                <input type="hidden" name="is_active" value="0">
+                <label for="is_active" class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        id="is_active"
+                        name="is_active"
+                        value="1"
+                        class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        {{ old('is_active', $course->is_active ?? true) ? 'checked' : '' }}
                     >
-                        {{ $level }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <br>
+                    Active
+                </label>
+            </div>
 
-        <div>
-            <label for="is_active">Active</label>
-            <input type="hidden" name="is_active" value="0">
-            <input
-                type="checkbox"
-                id="is_active"
-                name="is_active"
-                value="1"
-                {{ old('is_active', $course->is_active ?? true) ? 'checked' : '' }}
-            >
-        </div>
-        <br>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
+                <button
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer transition"
+                >
+                    Create Course
+                </button>
 
-        <button type="submit">Create Course</button>
-    </form>
-
-    <br>
-    <a href="{{ route('courses.index') }}">Back to Courses</a>
+                <a
+                    href="{{ route('courses.index') }}"
+                    class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition"
+                >
+                    Back to Courses
+                </a>
+            </div>
+        </form>
+    </div>
 @endsection
